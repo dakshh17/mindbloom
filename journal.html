@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Journal 📝 — MindBloom</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    .journal-layout { display: grid; grid-template-columns: 1fr 380px; gap: 40px; }
+    .write-area { background: var(--surface-strong); border-radius: var(--radius); border: 1px solid var(--border); padding: 40px; box-shadow: var(--shadow-soft); }
+    .journal-title-input { width: 100%; border: none; outline: none; font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 300; color: var(--text-dark); background: transparent; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .journal-title-input::placeholder { color: var(--text-soft); }
+    .journal-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .journal-date { font-family: 'Caveat', cursive; font-size: 1rem; color: var(--text-soft); }
+    .journal-mood-picker { display: flex; gap: 6px; }
+    .jmp-emoji { font-size: 1.3rem; cursor: pointer; padding: 4px 6px; border-radius: 8px; transition: all 0.2s; }
+    .jmp-emoji:hover, .jmp-emoji.selected { background: var(--peach); transform: scale(1.15); }
+    .journal-tag-input { flex: 1; min-width: 120px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: 0.82rem; outline: none; background: rgba(255,255,255,0.7); font-family: 'DM Sans', sans-serif; color: var(--text-dark); }
+    .journal-tag-input:focus { border-color: var(--rose); }
+    .journal-body { width: 100%; min-height: 320px; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 1rem; color: var(--text-dark); background: transparent; resize: none; line-height: 1.8; }
+    .journal-body::placeholder { color: var(--text-soft); }
+    .journal-toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .toolbar-actions { display: flex; gap: 10px; }
+    .toolbar-btn { padding: 10px 20px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: rgba(255,255,255,0.8); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--text-mid); transition: all 0.2s; }
+    .toolbar-btn:hover { background: var(--surface-strong); }
+    .toolbar-btn.primary { background: linear-gradient(135deg, var(--coral), var(--rose)); color: white; border-color: transparent; box-shadow: 0 4px 16px rgba(255,140,122,0.35); }
+    .toolbar-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(255,140,122,0.45); }
+    .word-count { font-size: 0.8rem; color: var(--text-soft); font-family: 'Caveat', cursive; font-size: 0.95rem; }
+    .prompts-card { background: var(--surface-strong); border-radius: var(--radius); border: 1px solid var(--border); padding: 28px; box-shadow: var(--shadow-soft); position: sticky; top: 90px; }
+    .prompt-title { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--text-dark); margin-bottom: 16px; }
+    .prompt-item { background: linear-gradient(135deg, rgba(255,212,194,0.3), rgba(216,195,240,0.3)); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; cursor: pointer; border: 1px solid var(--border); transition: all 0.2s; }
+    .prompt-item:hover { border-color: var(--rose); background: linear-gradient(135deg, rgba(255,212,194,0.5), rgba(216,195,240,0.5)); }
+    .entries-list { margin-top: 32px; }
+    .view-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+    .vt-btn { padding: 8px 18px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 0.85rem; font-family: 'DM Sans', sans-serif; color: var(--text-mid); transition: all 0.2s; }
+    .vt-btn.active { background: var(--surface-strong); color: var(--text-dark); box-shadow: var(--shadow-soft); }
+    .entry-detail { display: none; background: var(--surface-strong); border-radius: var(--radius); border: 1px solid var(--border); padding: 40px; box-shadow: var(--shadow-soft); animation: slideIn 0.3s ease; }
+    .entry-detail.show { display: block; }
+    @keyframes slideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @media (max-width: 900px) { .journal-layout { grid-template-columns: 1fr; } .prompts-card { position: static; } }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo" style="text-decoration:none">
+      <span class="logo-icon">🌸</span>
+      <span class="logo-text">MindBloom</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="checkin.html" class="nav-link">Check-In</a>
+      <a href="journal.html" class="nav-link active">Journal</a>
+      <a href="therapist.html" class="nav-link">Talk to Aura</a>
+      <a href="insights.html" class="nav-link">Insights</a>
+    </div>
+    <div class="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-tag">bloom journal 📝</div>
+    <h1 class="page-title">write it out,<br/><span>let it breathe</span></h1>
+    <p class="page-subtitle">your private space. no one else reads this. just you and your thoughts 🌿</p>
+  </div>
+
+  <div class="page-content">
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button class="vt-btn active" onclick="switchView(this,'write')">✍️ write</button>
+      <button class="vt-btn" onclick="switchView(this,'entries')">📚 past entries</button>
+    </div>
+
+    <!-- WRITE VIEW -->
+    <div id="write-view">
+      <div class="journal-layout">
+        <div>
+          <div class="write-area">
+            <input type="text" class="journal-title-input" id="journal-title" placeholder="give this entry a title…" />
+            <div class="journal-meta">
+              <span class="journal-date" id="journal-date-display"></span>
+              <div class="journal-mood-picker" id="mood-picker">
+                <span class="jmp-emoji" onclick="selectJournalMood(this,5)">😄</span>
+                <span class="jmp-emoji" onclick="selectJournalMood(this,4)">🙂</span>
+                <span class="jmp-emoji" onclick="selectJournalMood(this,3)">😐</span>
+                <span class="jmp-emoji" onclick="selectJournalMood(this,2)">😔</span>
+                <span class="jmp-emoji" onclick="selectJournalMood(this,1)">😞</span>
+              </div>
+              <input type="text" class="journal-tag-input" id="journal-tags" placeholder="add tags (e.g. anxiety, grateful, work)" />
+            </div>
+            <textarea class="journal-body" id="journal-body" placeholder="what's on your mind today? start anywhere — there's no wrong way to write…" oninput="updateWordCount()"></textarea>
+            <div class="journal-toolbar">
+              <div class="word-count"><span id="word-count">0</span> words</div>
+              <div class="toolbar-actions">
+                <button class="toolbar-btn" onclick="getPrompt()">✨ inspire me</button>
+                <button class="toolbar-btn" onclick="clearEntry()">🗑️ clear</button>
+                <button class="toolbar-btn primary" onclick="saveEntry()">save entry 🌿</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prompts Sidebar -->
+        <div class="prompts-card">
+          <div class="prompt-title">need a nudge? 💡</div>
+          <div id="prompt-display">
+            <div class="prompt-item" onclick="usePrompt(this)">What's something you're carrying today that you haven't told anyone?</div>
+            <div class="prompt-item" onclick="usePrompt(this)">If your emotions were weather right now, what would the forecast be?</div>
+            <div class="prompt-item" onclick="usePrompt(this)">What do you wish people understood about what you're going through?</div>
+            <div class="prompt-item" onclick="usePrompt(this)">What's one small win from today, even if it feels insignificant?</div>
+            <div class="prompt-item" onclick="usePrompt(this)">Write a letter to the version of you from a year ago.</div>
+          </div>
+          <button onclick="shufflePrompts()" style="width:100%;margin-top:12px;background:transparent;border:1px solid var(--border);padding:10px;border-radius:var(--radius-sm);cursor:pointer;font-size:0.85rem;font-family:'DM Sans',sans-serif;color:var(--text-mid);transition:all 0.2s" onmouseover="this.style.background='var(--surface-strong)'" onmouseout="this.style.background='transparent'">
+            🔄 shuffle prompts
+          </button>
+
+          <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px">
+            <div style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:12px;color:var(--text-dark)">journaling benefits 🌱</div>
+            <div style="font-size:0.82rem;color:var(--text-mid);line-height:1.7">
+              ✓ reduces cortisol (stress hormone)<br/>
+              ✓ improves emotional clarity<br/>
+              ✓ helps process difficult experiences<br/>
+              ✓ boosts self-awareness over time<br/>
+              ✓ just 15 mins/day makes a difference
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTRIES VIEW -->
+    <div id="entries-view" style="display:none">
+      <div id="entry-detail-view" class="entry-detail"></div>
+      <div id="entries-container"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/journal.js"></script>
+</body>
+</html>

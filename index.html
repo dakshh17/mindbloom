@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindBloom 🌸 — Your Daily Mental Wellness Space</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient background blobs -->
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <span class="logo-icon">🌸</span>
+      <span class="logo-text">MindBloom</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="checkin.html" class="nav-link">Check-In</a>
+      <a href="journal.html" class="nav-link">Journal</a>
+      <a href="therapist.html" class="nav-link">Talk to Aura</a>
+      <a href="insights.html" class="nav-link">Insights</a>
+    </div>
+    <div class="nav-right">
+      <div class="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <main class="hero-section">
+    <div class="hero-content">
+      <div class="greeting-tag">good evening, you 🌙</div>
+      <h1 class="hero-title">
+        how are you<br/>
+        <em>actually</em> doing?
+      </h1>
+      <p class="hero-subtitle">
+        no judgment. no pressure. just a safe little corner of the internet<br/>
+        that genuinely wants to know. 💛
+      </p>
+      <div class="hero-actions">
+        <a href="checkin.html" class="btn-primary">start today's check-in ✨</a>
+        <a href="therapist.html" class="btn-ghost">talk to Aura 🤍</a>
+      </div>
+    </div>
+    <div class="hero-card-float">
+      <div class="mood-preview-card">
+        <div class="card-header">Today's Vibe 💬</div>
+        <div class="mood-emoji-row">
+          <button type="button" class="mood-option" onclick="selectMood(this)" data-val="5">😄</button>
+          <button type="button" class="mood-option" onclick="selectMood(this)" data-val="4">🙂</button>
+          <button type="button" class="mood-option" onclick="selectMood(this)" data-val="3">😐</button>
+          <button type="button" class="mood-option" onclick="selectMood(this)" data-val="2">😔</button>
+          <button type="button" class="mood-option" onclick="selectMood(this)" data-val="1">😞</button>
+        </div>
+        <div class="quick-note-label">one word for today?</div>
+        <input type="text" class="quick-input" id="quick-word" placeholder="e.g. exhausted, okay, grateful…" />
+        <button class="quick-submit" onclick="quickCheckin()">save the vibe 🌿</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="section-label">what's inside 🗺️</div>
+    <h2 class="section-title">your wellness toolkit</h2>
+    <div class="features-grid">
+      <a href="checkin.html" class="feature-card card-checkin">
+        <div class="feature-icon">📊</div>
+        <div class="feature-name">Daily Check-In</div>
+        <div class="feature-desc">tell us how your day went. we'll give you a real mental health score + personalized suggestions</div>
+        <div class="feature-tag">~3 mins</div>
+      </a>
+      <a href="therapist.html" class="feature-card card-therapist">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-name">Talk to Aura</div>
+        <div class="feature-desc">our AI therapist Aura is here 24/7. vent, ask, or just need someone to listen — she's got you</div>
+        <div class="feature-tag">always available</div>
+      </a>
+      <a href="journal.html" class="feature-card card-journal">
+        <div class="feature-icon">📝</div>
+        <div class="feature-name">Bloom Journal</div>
+        <div class="feature-desc">write it out. private, beautiful journaling with mood tagging and AI reflections</div>
+        <div class="feature-tag">your private space</div>
+      </a>
+      <a href="insights.html" class="feature-card card-insights">
+        <div class="feature-icon">🌱</div>
+        <div class="feature-name">Growth Insights</div>
+        <div class="feature-desc">see your mood trends, streaks, and how much you've grown. your data, beautifully visualized</div>
+        <div class="feature-tag">weekly reports</div>
+      </a>
+      <a href="resources.html" class="feature-card card-resources">
+        <div class="feature-icon">🎧</div>
+        <div class="feature-name">Calm Corner</div>
+        <div class="feature-desc">breathwork, affirmations, grounding exercises & calming playlists handpicked for your mood</div>
+        <div class="feature-tag">feel better now</div>
+      </a>
+      <a href="checkin.html" class="feature-card card-goals">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-name">Wellness Goals</div>
+        <div class="feature-desc">set tiny, achievable daily goals. celebrate every win, no matter how small it seems</div>
+        <div class="feature-tag">small steps matter</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Affirmation Banner -->
+  <section class="affirmation-section">
+    <div class="affirmation-inner">
+      <div class="affirmation-label">today's reminder 💌</div>
+      <div class="affirmation-text" id="daily-affirmation">loading your affirmation...</div>
+      <button class="refresh-affirmation" onclick="newAffirmation()">give me another one 🔄</button>
+    </div>
+  </section>
+
+  <!-- Recent Mood History strip -->
+  <section class="history-strip">
+    <div class="section-label">your recent vibes 🌊</div>
+    <div class="mood-history" id="mood-history-display">
+      <!-- Dynamically populated -->
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🌸 MindBloom</div>
+      <div class="footer-note">made with love for the ones who carry a lot 💛 · you're not alone</div>
+      <div class="footer-links">
+        <a href="#">privacy</a>
+        <a href="#">about</a>
+        <a href="#">crisis helpline: iCall 9152987821</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Check-In 📊 — MindBloom</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    .checkin-wrap { display: grid; grid-template-columns: 1fr 440px; gap: 40px; align-items: start; position: relative; z-index: 10; }
+    .checkin-step { display: none; }
+    .checkin-step.active { display: block; animation: slideIn 0.4s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    .step-title { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 300; color: var(--text-dark); margin-bottom: 6px; }
+    .step-hint { font-size: 0.88rem; color: var(--text-soft); margin-bottom: 24px; line-height: 1.5; }
+    .next-btn { background: linear-gradient(135deg, #FF8C7A, #F9A8C9); color: white; border: none; padding: 16px 36px; border-radius: var(--radius-pill); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; box-shadow: 0 6px 24px rgba(249,168,201,0.4); transition: all 0.2s; margin-top: 20px; }
+    .next-btn:hover { transform: translateY(-2px); }
+    .back-btn { background: transparent; border: 1.5px solid var(--border); color: var(--text-mid); padding: 14px 28px; border-radius: var(--radius-pill); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; cursor: pointer; margin-top: 20px; margin-right: 12px; transition: all 0.2s; }
+    .back-btn:hover { background: var(--surface-strong); }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-soft); margin-top: 8px; }
+    .range-val { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 600; color: var(--coral); text-align: center; margin: 12px 0; }
+    .result-area { display: none; }
+    .result-area.show { display: block; animation: slideIn 0.5s ease; }
+    .tips-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .tips-list li { background: rgba(255,255,255,0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; font-size: 0.9rem; color: var(--text-mid); line-height: 1.6; }
+    .sidebar-card { background: var(--surface-strong); border-radius: var(--radius); border: 1px solid var(--border); padding: 28px; box-shadow: var(--shadow-soft); position: sticky; top: 90px; }
+    .sidebar-title { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: 16px; color: var(--text-dark); }
+    .progress-bar-wrap { background: var(--bg); border-radius: var(--radius-pill); height: 8px; overflow: hidden; margin-bottom: 8px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(to right, var(--coral), var(--lavender)); border-radius: var(--radius-pill); transition: width 0.4s ease; width: 0%; }
+    .progress-label { font-size: 0.8rem; color: var(--text-soft); text-align: right; }
+    .tip-sidebar { font-size: 0.85rem; color: var(--text-mid); line-height: 1.7; background: linear-gradient(135deg, rgba(255,212,194,0.4), rgba(216,195,240,0.4)); border-radius: var(--radius-sm); padding: 16px; margin-top: 20px; font-family: 'Caveat', cursive; font-size: 1rem; }
+
+    /* MOOD BUTTONS — proper button elements, no pointer issues */
+    .mood-scale { display: flex; gap: 12px; flex-wrap: wrap; }
+    .mood-btn {
+      flex: 1; min-width: 60px;
+      padding: 16px 8px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.85);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      font-family: 'DM Sans', sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      position: relative; z-index: 10;
+    }
+    .mood-btn:hover { border-color: #F9A8C9; background: #FFD4C2; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(255,140,122,0.2); }
+    .mood-btn.selected { border-color: #FF8C7A; background: linear-gradient(135deg, #FFD4C2, #FBBFCA); box-shadow: 0 4px 16px rgba(255,140,122,0.3); transform: translateY(-3px); }
+    .mb-emoji { font-size: 1.8rem; line-height: 1; pointer-events: none; }
+    .mb-label { font-size: 0.75rem; color: #5A5870; pointer-events: none; }
+
+    /* CHOICE PILLS — proper button elements */
+    .choice-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice-pill {
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: rgba(255,255,255,0.85);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'DM Sans', sans-serif;
+      color: #5A5870;
+      position: relative; z-index: 10;
+    }
+    .choice-pill:hover { border-color: #F9A8C9; background: #FFD4C2; color: #2D2D3A; }
+    .choice-pill.selected { background: linear-gradient(135deg, #FFD4C2, #FBBFCA); border-color: #FF8C7A; color: #2D2D3A; font-weight: 600; }
+
+    @media (max-width: 900px) { .checkin-wrap { grid-template-columns: 1fr; } .sidebar-card { position: static; } }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo" style="text-decoration:none">
+      <span class="logo-icon">🌸</span>
+      <span class="logo-text">MindBloom</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="checkin.html" class="nav-link active">Check-In</a>
+      <a href="journal.html" class="nav-link">Journal</a>
+      <a href="therapist.html" class="nav-link">Talk to Aura</a>
+      <a href="insights.html" class="nav-link">Insights</a>
+    </div>
+    <div class="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-tag">check-in 📊</div>
+    <h1 class="page-title">let's hear about<br/><span>your day</span></h1>
+    <p class="page-subtitle">honest answers only. no one's grading you 🌿</p>
+  </div>
+
+  <div class="page-content">
+    <div class="checkin-wrap">
+      <!-- FORM -->
+      <div style="position:relative;z-index:10;">
+
+        <!-- Step dots -->
+        <div class="step-indicator" id="step-indicator">
+          <div class="step-dot active" id="dot-0"></div>
+          <div class="step-dot" id="dot-1"></div>
+          <div class="step-dot" id="dot-2"></div>
+          <div class="step-dot" id="dot-3"></div>
+          <div class="step-dot" id="dot-4"></div>
+        </div>
+
+        <!-- Step 0: Mood -->
+        <div class="checkin-step active" id="step-0">
+          <div class="step-title">how are you feeling overall? 💭</div>
+          <div class="step-hint">pick the emoji that matches your vibe right now</div>
+          <div class="mood-scale">
+            <button class="mood-btn" type="button" data-val="5" onclick="selectMoodBtn(this,5)">
+              <span class="mb-emoji">😄</span><span class="mb-label">great</span>
+            </button>
+            <button class="mood-btn" type="button" data-val="4" onclick="selectMoodBtn(this,4)">
+              <span class="mb-emoji">🙂</span><span class="mb-label">good</span>
+            </button>
+            <button class="mood-btn" type="button" data-val="3" onclick="selectMoodBtn(this,3)">
+              <span class="mb-emoji">😐</span><span class="mb-label">meh</span>
+            </button>
+            <button class="mood-btn" type="button" data-val="2" onclick="selectMoodBtn(this,2)">
+              <span class="mb-emoji">😔</span><span class="mb-label">low</span>
+            </button>
+            <button class="mood-btn" type="button" data-val="1" onclick="selectMoodBtn(this,1)">
+              <span class="mb-emoji">😞</span><span class="mb-label">rough</span>
+            </button>
+          </div>
+          <button class="next-btn" type="button" onclick="nextStep()">next →</button>
+        </div>
+
+        <!-- Step 1: Sleep -->
+        <div class="checkin-step" id="step-1">
+          <div class="step-title">how did you sleep last night? 😴</div>
+          <div class="step-hint">sleep is HUGE for mental health — be honest, no judgment</div>
+          <div class="range-val" id="sleep-val">7 hrs</div>
+          <input type="range" min="2" max="12" value="7" step="0.5" id="sleep-range" oninput="updateRange('sleep-val', this.value, ' hrs')" style="position:relative;z-index:10;" />
+          <div class="range-labels"><span>2 hrs (yikes)</span><span>12 hrs (wow)</span></div>
+          <button class="back-btn" type="button" onclick="prevStep()">← back</button>
+          <button class="next-btn" type="button" onclick="nextStep()">next →</button>
+        </div>
+
+        <!-- Step 2: Activity -->
+        <div class="checkin-step" id="step-2">
+          <div class="step-title">any movement today? 🏃</div>
+          <div class="step-hint">even a walk counts</div>
+          <div class="choice-group">
+            <button class="choice-pill" type="button" data-field="activity" data-val="none" onclick="selectPill(this)">🛋️ nope, sedentary</button>
+            <button class="choice-pill" type="button" data-field="activity" data-val="light" onclick="selectPill(this)">🚶 light walk / stretch</button>
+            <button class="choice-pill" type="button" data-field="activity" data-val="moderate" onclick="selectPill(this)">🏋️ moderate workout</button>
+            <button class="choice-pill" type="button" data-field="activity" data-val="intense" onclick="selectPill(this)">🔥 intense exercise</button>
+          </div>
+          <button class="back-btn" type="button" onclick="prevStep()">← back</button>
+          <button class="next-btn" type="button" onclick="nextStep()">next →</button>
+        </div>
+
+        <!-- Step 3: Social + Stress -->
+        <div class="checkin-step" id="step-3">
+          <div class="step-title">did you connect with anyone today? 💬</div>
+          <div class="step-hint">even a quick text counts</div>
+          <div class="choice-group">
+            <button class="choice-pill" type="button" data-field="social" data-val="no" onclick="selectPill(this)">😶 nope, totally solo</button>
+            <button class="choice-pill" type="button" data-field="social" data-val="little" onclick="selectPill(this)">👋 a little bit</button>
+            <button class="choice-pill" type="button" data-field="social" data-val="yes" onclick="selectPill(this)">🤗 yes, meaningfully</button>
+          </div>
+          <div style="margin-top:28px">
+            <div class="step-title" style="font-size:1.2rem;margin-bottom:4px">stress level today? 😤</div>
+            <div class="step-hint">1 = chill, 5 = absolutely cooked</div>
+            <div class="range-val" id="stress-val">3</div>
+            <input type="range" min="1" max="5" value="3" step="1" id="stress-range" oninput="updateRange('stress-val', this.value, '')" style="position:relative;z-index:10;" />
+            <div class="range-labels"><span>1 — calm 😌</span><span>5 — overwhelmed 😵</span></div>
+          </div>
+          <button class="back-btn" type="button" onclick="prevStep()">← back</button>
+          <button class="next-btn" type="button" onclick="nextStep()">next →</button>
+        </div>
+
+        <!-- Step 4: Reflection -->
+        <div class="checkin-step" id="step-4">
+          <div class="step-title">tell me about your day 🌊</div>
+          <div class="step-hint">vent, reflect, whatever — this is your space</div>
+          <textarea id="reflection-input" class="field-input" rows="5" placeholder="today was… I felt… something that got to me was…" style="position:relative;z-index:10;"></textarea>
+          <div style="margin-top:20px">
+            <div class="step-title" style="font-size:1.2rem;margin-bottom:4px">one thing you're grateful for? 🌻</div>
+            <input type="text" id="gratitude-input" class="field-input" placeholder="I'm grateful for…" style="position:relative;z-index:10;" />
+          </div>
+          <button class="back-btn" type="button" onclick="prevStep()">← back</button>
+          <button class="next-btn" type="button" onclick="submitCheckin()">get my score ✨</button>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="result-area" id="result-area">
+          <div class="step-title">here's your mental health snapshot 🌸</div>
+          <div id="score-display-area"></div>
+          <div style="margin-top:24px">
+            <div style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:16px;">what to do next 🌿</div>
+            <ul class="tips-list" id="tips-list"></ul>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px">
+            <a href="journal.html" class="btn-primary">write in journal 📝</a>
+            <a href="therapist.html" class="btn-ghost">talk to Aura 🤍</a>
+            <button class="back-btn" type="button" onclick="resetCheckin()">start over 🔄</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar-card">
+        <div class="sidebar-title">your progress today</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-label" id="progress-label">0 / 4 steps</div>
+        <div class="tip-sidebar" id="sidebar-tip">
+          💡 Honest answers give you a more accurate picture. There are no wrong answers here!
+        </div>
+        <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px">
+          <div style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:12px">recent check-ins</div>
+          <div id="sidebar-history"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/checkin.js"></script>
+</body>
+</html>
